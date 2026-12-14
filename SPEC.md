@@ -1,7 +1,9 @@
 # Afterglow: sunset forecast and neighborhood spots for London
 
-*Working name · Spec v0.8 · 16 Nov 2026 · M1 and M2 built; installable; redesigned; score formula 2*
+*Working name · Spec v0.9 · 14 Dec 2026 · M1 and M2 built; installable; redesigned; score formula 3*
 
+> **v0.9:** the second rated evening. On 14 Dec the app said 24 ("Blocked"); the owner, in a park in north-east London, saw broken cloud over the whole sky lit pink and orange and put it at "at least 60". Both rated evenings had a forecast cloud bank toward the sun and both beat the score by 25 to 40 points, so formula 3 (§5.4) counts broken low cloud as canvas and softens the light-path penalty (.85 → .70, glow .25 → .15), and low cloud overhead starts to cost from 50% cover, not 40%. On the rated evenings the mean error falls from 33 to 21 points (16 Nov: 30 → 41, target 55; 14 Dec: 24 → 38, target 65). A deliberate halfway step: two evenings are too few to close the gap. A rated evening can now carry the number the owner gave (`target`), which beats the middle of its rating's band (§5.7).
+>
 > **v0.8:** the first rated evening changed the score. The owner watched a sunset the app called 11 ("Blocked") and gave it 3 of 5: open sky above, a cloud bank far toward the sun. The score now counts the clear-sky glow apart from lit cloud, so a far bank only dents it (§5.4, formula 2: that evening scores 30). Logs keep what the forecast was scored from, ratings have one-line meanings, My sunsets exports the logs for tuning, and the server keeps each evening's forecast before and after sunset (§5.7). New: a sunset photo screen with four looks, saved at full size (§4, 5a).
 >
 > **v0.7:** a visual redesign and a batch of extras, picked by the owner from a numbered list: a live sky, a glowing score, a sunset timeline, a cloud picture, serif titles; a "your view tonight" postcard per spot; a map with the top 3 numbered, a sunset beam, filters and place search; favorites; street henge nights; live mode during the sunset; a share picture; a five-evening outlook; a compass with a camera view; logging sunsets with photos on the phone, with "how the forecast did" (§4). Sunset alerts are built and wait for the Supabase setup (§10 M4). Uploading logs and photos waits for accounts (M3).
@@ -148,7 +150,7 @@ So we sample 8 points along tonight's sunset bearing (one request per API, multi
  ├─────────────── canvas ────────────────┤
                                          ├─────── light path ───────┤
 
- canvas      high + mid cloud here is what lights up
+ canvas      high + mid cloud here is what lights up, and broken low cloud (formula 3)
  light path  low + mid cloud here blocks the light on its way to the canvas
 ```
 
@@ -157,7 +159,8 @@ So we sample 8 points along tonight's sunset bearing (one request per API, multi
 ```
 union(a, b) = 1 − (1 − a)(1 − b)    // chance that at least one of two layers is there (0–1)
 
-canvas   = weighted mean of union(high, mid) at −25, 0, 25, 50, 100 km  (weights .10 .35 .25 .20 .10)
+litLow(low) = .80 · low · (1 − smoothstep(.6, .95, low))   // broken low cloud lights up; a closed deck doesn't (formula 3)
+canvas   = weighted mean of union(high, mid, litLow(low)) at −25, 0, 25, 50, 100 km  (weights .10 .35 .25 .20 .10)
 openSky  = 1 − weighted mean of union(high, mid) at −25, 0, 25 km       (weights .15 .50 .35)
 lowOver  = mean of low cloud at 0 and 25 km
 gapBlock = weighted mean of union(low, mid) at 100, 150, 200, 300 km    (weights .15 .25 .30 .30)
@@ -167,11 +170,11 @@ blocked   = smoothstep(.2, .8, gapBlock)
 
 // The sky's promise has two parts (formula 2):
 glowShare = min(potential, .40 · openSky)      // the clear-sky gradient: needs open sky above you
-glow      = glowShare · (1 − .25 · blocked)    // a cloud bank far toward the sun only dents it
+glow      = glowShare · (1 − .15 · blocked)    // a cloud bank far toward the sun only dents it
 lit       = (potential − glowShare) · gap      // color on lit cloud needs the light path:
-gap       = 1 − .85 · blocked                  //   it takes the full penalty
+gap       = 1 − .70 · blocked                  //   it takes the full penalty
 
-lowCloud  = 1 − .80 · smoothstep(.4, .9, lowOver)
+lowCloud  = 1 − .80 · smoothstep(.5, .9, lowOver)
 air       = lowest of:  AOD         ≤ .2 → 1 · .35 → .85 · .5 → .65 · ≥ .8 → .4
                         visibility  ≥ 20 km → 1 · 10 → .85 · 5 → .6 · ≤ 1 → .3
                         humidity    ≤ 80% → 1 · 90% → .85 · ≥ 97% → .7
@@ -183,9 +186,11 @@ score = clamp(round(100 · (glow + lit) · lowCloud · air · rain) + clearing, 
 
 Curves are linear between the listed points. Labels: 0–24 Poor · 25–44 Fair · 45–64 Good · 65–84 Great · 85–100 Epic.
 
-What this gives: clear sky ≈ 40 (Fair, "clean gradient"); the same clear sky with a cloud bank far toward the sun ≈ 32; half the sky covered in mid or high cloud with a clear path ≈ 100; that sky with a cloud bank on the path ≈ 28; solid cloud overhead with a bank on the path ≈ 12; low overcast < 10.
+What this gives (formula 3): clear sky ≈ 40 (Fair, "clean gradient"); the same clear sky with a cloud bank far toward the sun ≈ 37; half the sky covered in mid or high cloud with a clear path ≈ 100; that sky with a cloud bank on the path ≈ 42; solid cloud overhead with a bank on the path ≈ 21; 60% low cloud overhead with a clear path ≈ 88; low overcast < 10.
 
 **Why two parts (16 Nov 2026).** Formula 1 was one product, `potential · gap · …`, with clear sky at 30. On 16 Nov the models put a solid bank 100–300 km toward the sunset over a nearly clear east London, and the score was 11, "Blocked". The owner watched it from the river: a glowing orange horizon under the bank, 3 of 5. The gap penalty is right for cloud overhead that needs light from far away; a clear sky's horizon glow depends on that path much less. Formula 2 scores that evening 30. A 3 stands for about 55, so the score still runs low on it: one evening is not enough to move the weights further, and the rated evenings on file (§5.7) will decide.
+
+**Formula 3 (14 Dec 2026).** The second rated evening: the server's 14:00 forecast said 24, "Blocked" (UK Met Office 24, ECMWF 27, ICON 5), with low cloud at 0.35–0.98 150–200 km toward the sun but nearly clear at 300 km in two models. The owner saw broken cloud over the whole sky lit pink and orange from below, with an orange horizon under it, and put it at "at least 60" (logged as 4 with a target of 65). Two changes, each sized against both rated evenings and checked on the 26 archived London evenings since 18 Nov (their mean goes from 11 to 16; the 16 grey ones stay at 9 or below): broken low cloud now counts as canvas, since stratocumulus with gaps lights up orange and red for a few minutes after sunset; and the light-path penalties are softer, since forecast cloud cover at 150–300 km is coarse and light finds gaps. The step is deliberately halfway (a light-path penalty of .60 fitted the two evenings better but put a "Blocked" sky at 50); the after-sunset archive for 14 Dec will show how much of the miss was the weather forecast rather than the formula.
 
 All numbers are educated first guesses. They live in one config file (`config.formula` says which shape of formula gave a score) and get tuned from real logs (5.7).
 

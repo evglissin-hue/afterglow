@@ -102,9 +102,11 @@ export function labelFor(score: number, cfg: Config = defaultConfig): Label {
 export function scoreSunset(input: ScoreInput, cfg: Config = defaultConfig): ScoreResult {
   const { points, observer } = input;
 
-  const canvas = weightedMean(points, cfg.canvasWeights, (p) => union(p.high, p.mid));
+  // Broken low cloud catches the light too, just after sunset; a solid deck only hides the show.
+  const litLow = (low: number) => cfg.lowCanvas.share * low * (1 - smoothstep(cfg.lowCanvas.from, cfg.lowCanvas.to, low));
+  const canvas = weightedMean(points, cfg.canvasWeights, (p) => union(union(p.high, p.mid), litLow(p.low)));
   const high = weightedMean(points, cfg.canvasWeights, (p) => p.high);
-  const mid = weightedMean(points, cfg.canvasWeights, (p) => p.mid);
+  const mid = weightedMean(points, cfg.canvasWeights, (p) => union(p.mid, litLow(p.low)));
   const highShare = high + mid > 0 ? high / (high + mid) : 0.5;
   const overhead = points.filter((p) => (cfg.lowOverKm as readonly number[]).includes(p.km));
   const lowOver = overhead.length ? overhead.reduce((s, p) => s + p.low, 0) / overhead.length : 0;

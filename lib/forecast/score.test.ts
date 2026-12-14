@@ -38,8 +38,10 @@ describe("scoreSunset scenarios", () => {
 
   it("cloud bank on the light path blocks it", () => {
     const r = scoreSunset(sky((km) => (km >= 150 ? { low: 0.9 } : { high: 0.5 })));
-    expect(r.score).toBeGreaterThanOrEqual(20);
-    expect(r.score).toBeLessThanOrEqual(30);
+    // Formula 3 lets more light past a far bank (both rated evenings beat the score under one), but it
+    // still costs more than half of what a clear path would give.
+    expect(r.score).toBeGreaterThanOrEqual(38);
+    expect(r.score).toBeLessThanOrEqual(46);
     expect(r.look).toBe("blocked");
     expect(r.why.map((w) => w.text)).toContain("Cloud bank toward the sunset");
   });
@@ -55,7 +57,7 @@ describe("scoreSunset scenarios", () => {
   it("open sky with a cloud bank far toward the sun keeps most of its glow", () => {
     const clear = scoreSunset(sky(() => ({})));
     const bank = scoreSunset(sky((km) => (km >= 100 ? { low: 0.95, mid: 1 } : {})));
-    expect(bank.score).toBe(32);
+    expect(bank.score).toBe(37);
     expect(bank.score).toBeLessThan(clear.score);
     expect(bank.label).toBe("Fair");
     expect(bank.look).toBe("clean");
@@ -76,8 +78,9 @@ describe("scoreSunset scenarios", () => {
       300: { low: 0.8, mid: 1, high: 0.4 },
     };
     const r = scoreSunset(sky((km) => recorded[km], { visibilityKm: 12.9, humidity: 70, aod: 0.05 }));
-    expect(r.score).toBeGreaterThanOrEqual(28);
-    expect(r.score).toBeLessThanOrEqual(34);
+    // Formula 2 gave 30, formula 3 a little over 40: closer to the 55 a 3 stands for.
+    expect(r.score).toBeGreaterThanOrEqual(38);
+    expect(r.score).toBeLessThanOrEqual(44);
     expect(r.label).toBe("Fair");
     expect(r.look).toBe("clean");
   });
@@ -120,9 +123,21 @@ describe("scoreSunset scenarios", () => {
       200: { low: 0.37, mid: 0.43 },
       300: { low: 0.4, mid: 0.15 },
     };
-    const r = scoreSunset(sky((km) => recorded[km]));
+    // Formula 3 counts its broken low cloud as canvas, so it now sits on the Poor/Fair line.
+    expect(scoreSunset(sky((km) => recorded[km])).score).toBeLessThanOrEqual(30);
+    // Thicker cloud on the light path makes it plainly Poor, and the look names the bank.
+    const r = scoreSunset(sky((km) => (km >= 100 ? { low: 0.9, mid: recorded[km].mid } : recorded[km])));
     expect(r.label).toBe("Poor");
     expect(r.look).toBe("blocked");
+  });
+
+  it("broken low cloud overhead is canvas, a closed deck is not", () => {
+    const broken = scoreSunset(sky(canvasOnly({ low: 0.6 })));
+    const deck = scoreSunset(sky(canvasOnly({ low: 0.97 })));
+    expect(broken.factors.canvas).toBeGreaterThan(0.4);
+    expect(deck.factors.canvas).toBeLessThan(0.05);
+    expect(broken.score).toBeGreaterThan(deck.score + 30);
+    expect(broken.look).toBe("fiery");
   });
 
   it("missing visibility and AOD don't penalise", () => {

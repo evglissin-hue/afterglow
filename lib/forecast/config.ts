@@ -10,8 +10,9 @@ export const config = {
   /**
    * Bump when the formula's shape changes, so logged scores can be told apart.
    * 1: one product of factors. 2: the clear-sky glow is scored apart from lit cloud (16 Nov 2026).
+   * 3: broken low cloud counts as canvas, and cloud far toward the sun costs less (14 Dec 2026).
    */
-  formula: 2,
+  formula: 3,
 
   /** Weather is read this many minutes after sunset, around typical peak color. */
   evalOffsetMin: 10,
@@ -25,15 +26,22 @@ export const config = {
   /** Open sky: how free of high and mid cloud it is above and around you. */
   openSkyWeights: [[-25, 0.15], [0, 0.5], [25, 0.35]],
 
+  /**
+   * Low cloud as canvas: broken low cloud lights up orange and red from below just after sunset.
+   * It counts at `share` of its cover, fading out between `from` and `to` as it closes into a deck.
+   */
+  lowCanvas: { share: 0.8, from: 0.6, to: 0.95 },
+
   potential: [[0, 0.4], [0.1, 0.5], [0.3, 0.85], [0.4, 1], [0.7, 1], [0.9, 0.85], [1, 0.7]],
   /**
    * The clear-sky glow: the horizon gradient an open sky gives without any cloud to light.
    * `base` is its worth under a fully open sky (keep it equal to the first `potential` value);
    * a cloud bank far toward the sun takes at most `gapMax` of it, where lit cloud loses `gap.max`.
    */
-  glow: { base: 0.4, gapMax: 0.25 },
-  gap: { max: 0.85, from: 0.2, to: 0.8 },
-  lowCloud: { max: 0.8, from: 0.4, to: 0.9 },
+  glow: { base: 0.4, gapMax: 0.15 },
+  gap: { max: 0.7, from: 0.2, to: 0.8 },
+  /** Low cloud overhead hides the show once it closes in: from `from` cover, up to `max` off at `to`. */
+  lowCloud: { max: 0.8, from: 0.5, to: 0.9 },
 
   /** Air clarity: the lowest of these three curves wins. */
   aod: [[0.2, 1], [0.35, 0.85], [0.5, 0.65], [0.8, 0.4]],

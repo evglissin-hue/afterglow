@@ -259,6 +259,265 @@
      }
     ]
    }
+  },
+  {
+   "date": "2026-12-14",
+   "rating": 4,
+   "target": 65,
+   "colors": [
+    "Pink",
+    "Orange"
+   ],
+   "lat": 51.5,
+   "lon": -0.1,
+   "note": "A park in north-east London, looking south-west. Broken cloud over the whole sky lit pink and orange from below, orange glow at the horizon. Owner: \"at least 60, if not higher\". Forecast from the server archive, made 14:00, cell 51.5,-0.1.",
+   "forecast": {
+    "score": 24,
+    "label": "Poor",
+    "look": "blocked",
+    "lookTitle": "Blocked",
+    "confidence": "medium",
+    "formula": 2,
+    "generatedAt": "2026-12-14T14:00:03.919Z",
+    "sunset": "2026-12-14T15:51:19.531Z",
+    "leadHours": 1.9,
+    "inputs": [
+     {
+      "input": {
+       "points": [
+        {
+         "km": -25,
+         "lat": 51.638,
+         "lon": 0.186,
+         "low": 0.642,
+         "mid": 0,
+         "high": 0
+        },
+        {
+         "km": 0,
+         "lat": 51.5,
+         "lon": -0.1,
+         "low": 0.765,
+         "mid": 0,
+         "high": 0.022
+        },
+        {
+         "km": 25,
+         "lat": 51.361,
+         "lon": -0.384,
+         "low": 0.451,
+         "mid": 0,
+         "high": 0.022
+        },
+        {
+         "km": 50,
+         "lat": 51.222,
+         "lon": -0.666,
+         "low": 0.957,
+         "mid": 0,
+         "high": 0.015
+        },
+        {
+         "km": 100,
+         "lat": 50.941,
+         "lon": -1.225,
+         "low": 0.842,
+         "mid": 0,
+         "high": 0
+        },
+        {
+         "km": 150,
+         "lat": 50.658,
+         "lon": -1.777,
+         "low": 0.353,
+         "mid": 0,
+         "high": 1
+        },
+        {
+         "km": 200,
+         "lat": 50.372,
+         "lon": -2.323,
+         "low": 0.753,
+         "mid": 0,
+         "high": 0
+        },
+        {
+         "km": 300,
+         "lat": 49.792,
+         "lon": -3.394,
+         "low": 0.004,
+         "mid": 0,
+         "high": 0.978
+        }
+       ],
+       "observer": {
+        "aod": 0.16,
+        "rainNow": 0,
+        "humidity": 75.978,
+        "rainPrev6h": 0,
+        "visibilityKm": 14.277
+       }
+      },
+      "model": "ukmo_seamless"
+     },
+     {
+      "input": {
+       "points": [
+        {
+         "km": -25,
+         "lat": 51.638,
+         "lon": 0.186,
+         "low": 0.313,
+         "mid": 0.042,
+         "high": 0.869
+        },
+        {
+         "km": 0,
+         "lat": 51.5,
+         "lon": -0.1,
+         "low": 0.491,
+         "mid": 0,
+         "high": 0.84
+        },
+        {
+         "km": 25,
+         "lat": 51.361,
+         "lon": -0.384,
+         "low": 0.491,
+         "mid": 0.05,
+         "high": 0.808
+        },
+        {
+         "km": 50,
+         "lat": 51.222,
+         "lon": -0.666,
+         "low": 1,
+         "mid": 0.081,
+         "high": 0.787
+        },
+        {
+         "km": 100,
+         "lat": 50.941,
+         "lon": -1.225,
+         "low": 0.501,
+         "mid": 0.089,
+         "high": 0.842
+        },
+        {
+         "km": 150,
+         "lat": 50.658,
+         "lon": -1.777,
+         "low": 0.98,
+         "mid": 0.01,
+         "high": 0.911
+        },
+        {
+         "km": 200,
+         "lat": 50.372,
+         "lon": -2.323,
+         "low": 0.941,
+         "mid": 0,
+         "high": 0.803
+        },
+        {
+         "km": 300,
+         "lat": 49.792,
+         "lon": -3.394,
+         "low": 0.089,
+         "mid": 0,
+         "high": 0.951
+        }
+       ],
+       "observer": {
+        "aod": 0.16,
+        "rainNow": 0,
+        "humidity": 84,
+        "rainPrev6h": 0,
+        "visibilityKm": 38.669
+       }
+      },
+      "model": "ecmwf_ifs"
+     },
+     {
+      "input": {
+       "points": [
+        {
+         "km": -25,
+         "lat": 51.638,
+         "lon": 0.186,
+         "low": 0.851,
+         "mid": 0.21,
+         "high": 0.341
+        },
+        {
+         "km": 0,
+         "lat": 51.5,
+         "lon": -0.1,
+         "low": 0.764,
+         "mid": 0.149,
+         "high": 0.569
+        },
+        {
+         "km": 25,
+         "lat": 51.361,
+         "lon": -0.384,
+         "low": 0.891,
+         "mid": 0.137,
+         "high": 0.892
+        },
+        {
+         "km": 50,
+         "lat": 51.222,
+         "lon": -0.666,
+         "low": 0.851,
+         "mid": 0.098,
+         "high": 0.989
+        },
+        {
+         "km": 100,
+         "lat": 50.941,
+         "lon": -1.225,
+         "low": 0.671,
+         "mid": 0.022,
+         "high": 0.081
+        },
+        {
+         "km": 150,
+         "lat": 50.658,
+         "lon": -1.777,
+         "low": 0.791,
+         "mid": 0.046,
+         "high": 0.922
+        },
+        {
+         "km": 200,
+         "lat": 50.372,
+         "lon": -2.323,
+         "low": 0.839,
+         "mid": 0.41,
+         "high": 1
+        },
+        {
+         "km": 300,
+         "lat": 49.792,
+         "lon": -3.394,
+         "low": 0.832,
+         "mid": 0,
+         "high": 1
+        }
+       ],
+       "observer": {
+        "aod": 0.16,
+        "rainNow": 0,
+        "humidity": 73.066,
+        "rainPrev6h": 0,
+        "visibilityKm": null
+       }
+      },
+      "model": "icon_seamless"
+     }
+    ]
+   }
   }
  ]
 }

@@ -27,14 +27,14 @@ describe("scoring logged evenings again", () => {
   it("matches the formula that was live when changing nothing", () => {
     const again = rescore(first.forecast);
     expect(again).not.toBeNull();
-    // 16 Nov 2026 showed 11 under formula 1; formula 2 scores the same sky Fair.
+    // 16 Nov 2026 showed 11 under formula 1; formula 2 scored the same sky 30, formula 3 about 40.
     expect(first.forecast?.score).toBe(11);
-    expect(again).toBeGreaterThanOrEqual(28);
-    expect(again).toBeLessThanOrEqual(34);
+    expect(again).toBeGreaterThanOrEqual(38);
+    expect(again).toBeLessThanOrEqual(44);
   });
 
   it("responds to the settings passed in", () => {
-    const generous = { ...config, glow: { base: 0.4, gapMax: 0 } } as unknown as typeof config;
+    const generous = { ...config, gap: { ...config.gap, max: 0 } } as unknown as typeof config;
     expect(rescore(first.forecast, generous)!).toBeGreaterThan(rescore(first.forecast)!);
   });
 
@@ -66,8 +66,19 @@ describe("the rated evenings on file", () => {
     const result = review(evenings);
     expect(result.count).toBe(evenings.length);
     // Raise these only with a reason: they are the error the current settings leave on real evenings.
-    expect(result.meanAbsError).toBeLessThanOrEqual(25);
-    expect(Math.abs(result.bias)).toBeLessThanOrEqual(25);
+    // 14 Dec 2026: formula 2 left 33 points of error on the two evenings, formula 3 leaves 21.
+    expect(result.meanAbsError).toBeLessThanOrEqual(22);
+    expect(Math.abs(result.bias)).toBeLessThanOrEqual(22);
+  });
+
+  it("a number given with the rating is the target", () => {
+    const { rows } = review(evenings);
+    const dec14 = rows.find((r) => r.date === "2026-12-14")!;
+    // Rated 4 ("Stopped to watch") with "at least 60, if not higher": the target is 65, not the band's 75.
+    expect(dec14.target).toBe(65);
+    // Shown as 24 (Poor, Blocked) under formula 2; formula 3 gives it a high Fair.
+    expect(dec14.then).toBe(24);
+    expect(dec14.now).toBeGreaterThanOrEqual(36);
   });
 
   it("the new formula beats the old score on them", () => {

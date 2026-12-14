@@ -104,13 +104,15 @@ export function rescore(snapshot: ForecastSnapshot | undefined, cfg: Config = de
 export interface RatedEvening {
   date: string;
   rating: number;
+  /** The score the person said the evening deserved, when they gave a number as well as the rating. */
+  target?: number;
   forecast?: ForecastSnapshot;
 }
 
 export interface ReviewRow {
   date: string;
   rating: number;
-  /** The score the rating stands for. */
+  /** The score the person gave, else the one the rating stands for. */
   target: number;
   /** The score shown that evening. */
   then: number;
@@ -141,7 +143,7 @@ export function review(evenings: RatedEvening[], cfg: Config = defaultConfig): R
     .filter((e): e is RatedEvening & { forecast: ForecastSnapshot } => Boolean(e.forecast) && e.rating >= 1)
     .map((e) => {
       const now = rescore(e.forecast, cfg);
-      const target = targetScore(e.rating, cfg);
+      const target = e.target ?? targetScore(e.rating, cfg);
       return { date: e.date, rating: e.rating, target, then: e.forecast.score, now, error: (now ?? e.forecast.score) - target };
     });
   const count = rows.length;
